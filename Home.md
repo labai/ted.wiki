@@ -1,3 +1,3 @@
-See [[About]] for small intro, or
-[[Api]] for details
+See [[About]] for short intro, or
+[[Api]] for api methods
 
