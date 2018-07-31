@@ -23,6 +23,7 @@ TED will check for new tasks in that table, retrieves them, call task processor 
 - works with PostgreSQL (9.5+) or Oracle DB;
 - task configuration is in separate ted.properties file;
 - it is possible to retry task by it's own retry policy;
+- _prime instance_ handling ensures only one prime (main) instance of few app nodes at same time; after shutdown of prime node another node will become prime;
  
 TED can be helpful when:
 - you need to have task history in db table, easy browse, restart one or few tasks;
