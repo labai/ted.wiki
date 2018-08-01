@@ -51,8 +51,8 @@ Task parameters:
 * ted.task.MYTASK.**timeoutMinutes** - if task is long-term (executes longer than 30 min), timeout should be increased
 
 Example of task configuration
-> `ted.task.MYTASK.channel = MAIN`  
-> `ted.task.MYTASK.retryPauses = 20s,10s*5,1m*20,5m*100;dispersion=10`
+> `ted.task.CHKSTA.channel = IDLE`  
+> `ted.task.CHKSTA.retryPauses = 20s,10s*5,1m*20,5m*100;dispersion=10`
 
 On task registration, `TedProcessorFactory` must be provided. This factory returns `TedProcessor` for each task.
 `TedProcessor` process task and return one of 3 result status:
@@ -105,3 +105,13 @@ It is possible to configure task's retry policy in ted.properties.
 E.g. `ted.task.MYTASK.retryPauses = 20s,30s*5,2m*100;dispersion=10` first retry will be after 20s, then 5 times every 30s, then 100 times every 2 minutes. Periods will be calculated with 10% dispersion. If tasks will not be successfully executed after all retries, then finally it will be marked as ERROR.
 
 `TedRetryScheduler` allows to programmatically configure non-standard logic, e.g. exact time in day, skip weekends an etc.
+
+### Batches
+
+TED can be used in various cases, one of then can be batch processing.
+Big job can be split into many tasks, which will be executed separately, in all instances.
+After finishing of all tasks, a 'batch' task will be called to finish the job.
+
+To create batch task an api method `createBatch` is provided.
+It will create all tasks, provided by parameter, and special _batch task_. 
+The _batch task_ will be processed only after all child task finished.
