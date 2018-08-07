@@ -39,7 +39,7 @@ As task is registered in db table, it has some advantages:
 * tasks can be registered by external system, e.g. for data replication.
 * and more...
 
-There are few drawback, which may or may not be important:
+There may be few drawback as well:
 * there can be some latency (up to ~0.7s),
 * required db (PostgreSQL or Oracle)
 
