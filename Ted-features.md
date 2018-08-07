@@ -79,23 +79,6 @@ Channel name is limited to 5 symbols of letters or numbers
 The MAIN channel is default for task and will be created anyway. Other channels are optional and can be configured for various purposes.
 
 
-### Prime instance
-With PostgreSQL db only!
-
-_Prime instance_ feature allows to have one prime ("main", "master", "active") instance between few instances.
-It can be useful in some situations:
-* help to avoid locking, race-condition problems for some tasks, like data maintenance;
-* cases, when you can have only one connection to external resource;
-* can precise tune workers count (workers count will not grow with each new instance);
-
-
-When prime is enabled, TED regularly checks in db which instance is prime.
-If there are no prime, then any instance will try to become prime.
-After instance became prime, the event _onBecomePrime_ will be called.
-
-Switching to other instance will happen in few seconds.
-
-
 ### Retrying
 
 When processing task happens temporal errors, like lock'ing or external resource not acceptable, then task can be set to status RETRY.
@@ -115,3 +98,33 @@ After finishing of all tasks, a 'batch' task will be called to finish the job.
 To create batch task an api method `createBatch` is provided.
 It will create all tasks, provided by parameter, and special _batch task_. 
 The _batch task_ will be processed only after all child task finished.
+
+
+### Prime instance
+With PostgreSQL db only!
+
+_Prime instance_ feature allows to have one prime ("master") instance between few instances.
+It can be useful in some situations:
+* help to avoid locking, race-condition problems for some tasks, like data maintenance;
+* cases, when you can have only one connection to external resource;
+* can precise tune workers count (workers count will not grow with each new instance);
+
+
+When prime is enabled, TED regularly checks in db which instance is prime.
+If there are no prime, then any instance will try to become prime.
+After instance became prime, the event _onBecomePrime_ will be called.
+
+Switching to other instance will happen in few seconds.
+
+
+### Events queue
+With PostgreSQL db only!
+
+There are implemented feature for tasks, which must be executed in exactly same sequence, as they were created.
+In TED these tasks called _events_ and created using `createEvent` api method.
+Events have _discriminator_ (tedtask.key1 column) - some object id, for which queue will be formed.
+When few events created for one discriminator, the first of them will be executed, while others will for successful finish of it.
+After finish of first event, next will be processed.
+
+NB! If event finish with RETRY or ERROR, then all queue by this discriminator _**will be blocked**_. 
+While RETRY will retry later, ERROR will stop processing this queue until manual fix.
