@@ -5,7 +5,7 @@ As TED is as part of app (jar), it does not require separate process.
 Every app instance check for new tasks, reserves portion of them and retrieves to process.
 
 
-## TedDriver configuration
+### TedDriver configuration
 Tasks should be registered in initialization phase, their configuration provided as properties (can be read from *.properties file, see _ted-sample.properties_ under test/resources dir in project)
 
 There can be use such properties:
@@ -21,8 +21,6 @@ There can be use such properties:
 * ted.taskDefault.**timeoutMinutes** - task in status WORK longer than this time will be considered as dead and it's status will be changed to RETRY, default 30 minutes;
 * ted.taskDefault.**batchTimeoutMinutes** - timeout for batch tasks (how long to wait for finish all subtasks), default 180
 
-
-## Features
 
 ### Tasks
 
@@ -104,11 +102,14 @@ The _batch task_ will be processed only after all child task finished.
 With PostgreSQL db only!
 
 _Prime instance_ feature allows to have one prime ("master") instance between few instances.
+It can be used in such ways:
+* task can have flag "prime=yes", what means this task will be executed only on prime instance;
+* app can have own logic, but can use TED to check, is this instance prime (method `isPrime()`).
+
 It can be useful in some situations:
 * help to avoid locking, race-condition problems for some tasks, like data maintenance;
 * cases, when you can have only one connection to external resource;
 * can precise tune workers count (workers count will not grow with each new instance);
-
 
 When prime is enabled, TED regularly checks in db which instance is prime.
 If there are no prime, then any instance will try to become prime.
@@ -120,11 +121,13 @@ Switching to other instance will happen in few seconds.
 ### Events queue
 With PostgreSQL db only!
 
-There are implemented feature for tasks, which must be executed in exactly same sequence, as they were created.
+There are functionality for tasks, which must be executed in exactly same sequence, as they were created.
 In TED these tasks called _events_ and created using `createEvent` api method.
-Events have _discriminator_ (tedtask.key1 column) - some object id, for which queue will be formed.
+Events have _discriminator_ (tedtask.key1 column) - some object id, for which queue will be formed, i.e. there can be many queues - each for discriminator.
 When few events created for one discriminator, the first of them will be executed, while others will for successful finish of it.
 After finish of first event, next will be processed.
 
-NB! If event finish with RETRY or ERROR, then all queue by this discriminator _**will be blocked**_. 
+NB! If event finishes with RETRY or ERROR, then all queue by this discriminator _**will be blocked**_ - next events will not be executed, unless the first event finishes successfully. 
 While RETRY will retry later, ERROR will stop processing this queue until manual fix.
+
+To use this functionality, don't forget to create unique index `ix_ted_queue_uniq`.
