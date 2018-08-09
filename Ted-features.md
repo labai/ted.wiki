@@ -103,7 +103,7 @@ With PostgreSQL db only!
 
 _Prime instance_ feature allows to have one prime ("master") instance between few instances.
 It can be used in such ways:
-* task can have flag "prime=yes", what means this task will be executed only on prime instance;
+* channels can have flag "prime=yes", what means these tasks will be executed only on prime instance;
 * app can have own logic, but can use TED to check, is this instance prime (method `isPrime()`).
 
 It can be useful in some situations:
