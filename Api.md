@@ -1,9 +1,9 @@
-# TedDriver API
+# TedDriver API functions
 
 Constructor
 TedDriver(TedDbType dbType, DataSource dataSource, Properties properties)
 * dbType - POSTGRES or ORACLE
-* dataSource -datasource to db with tedtask table
+* dataSource - datasource to db with tedtask table
 * properties - TedDriver configuration (e.g., can be read from ted.properties file)
 
 Initialization
@@ -16,8 +16,12 @@ Runtime
 * createTaskPostponed - create future task
 * createAndExecuteTask - create and execute task immediately in the same thread - will wait synchronous for finish
 * createAndStartTask - create task and add to execution queue - will not wait for finish
-* createBatch - create few tasks and additional batch task, which will be executed after all normal tasks will be finished
+* createBatch - create few tasks and additional batch task, which will be executed after all regular tasks will be finished
 * newTedTask - helper to create TedTask for createBatch
+
+With PostgreSQL db only
+* createEvent - create event for queue `queueId` 
+* createAndTryExecuteEvent - create event and try execute it in same thread, if possible
 
 _Prime instance_ handling (with PostgreSQL db only):
 * enablePrime - enable _prime instance_ handling
